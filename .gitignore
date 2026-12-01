@@ -1,2 +1,5 @@
 .obsidian/workspace.json
 .obsidian/workspace-mobile.json
+
+# Nutstore Sync: OAuth tokens in data.json, 4.2MB bundle — keep out of git
+.obsidian/plugins/nutstore-sync/
