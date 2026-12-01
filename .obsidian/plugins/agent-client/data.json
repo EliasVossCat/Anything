@@ -165,7 +165,16 @@
     "showEmojis": true,
     "fontSize": null
   },
-  "savedSessions": [],
+  "savedSessions": [
+    {
+      "sessionId": "3f30ca31-4d48-47ba-90a5-208c5f05508c",
+      "agentId": "dsh-acp",
+      "cwd": "E:\\学习\\笔记\\Anying",
+      "title": "hi",
+      "createdAt": "2026-12-01T06:49:11.935Z",
+      "updatedAt": "2026-12-01T06:49:11.936Z"
+    }
+  ],
   "lastUsedModels": {},
   "lastUsedModes": {},
   "lastUsedConfigOptions": {},
@@ -173,12 +182,15 @@
     "currentVaultOnly": true,
     "hideNonLocal": false
   },
-  "enableFloatingChat": false,
+  "enableFloatingChat": true,
   "floatingButtonImage": "",
   "floatingWindowSize": {
     "width": 400,
     "height": 500
   },
-  "floatingWindowPosition": null,
+  "floatingWindowPosition": {
+    "x": 689,
+    "y": 215
+  },
   "floatingButtonPosition": null
 }
