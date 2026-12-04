@@ -167,6 +167,14 @@
   },
   "savedSessions": [
     {
+      "sessionId": "e1766745-539d-4141-9f1c-885059e94a50",
+      "agentId": "dsh-acp",
+      "cwd": "E:\\学习\\笔记\\Anying",
+      "title": "单独放在一页笔记中",
+      "createdAt": "2026-12-01T08:15:57.314Z",
+      "updatedAt": "2026-12-01T08:15:57.315Z"
+    },
+    {
       "sessionId": "3f30ca31-4d48-47ba-90a5-208c5f05508c",
       "agentId": "dsh-acp",
       "cwd": "E:\\学习\\笔记\\Anying",
@@ -189,8 +197,8 @@
     "height": 500
   },
   "floatingWindowPosition": {
-    "x": 689,
-    "y": 215
+    "x": 451,
+    "y": 263
   },
   "floatingButtonPosition": null
 }
