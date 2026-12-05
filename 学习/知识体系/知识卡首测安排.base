@@ -1,0 +1,19 @@
+filters:
+  and:
+    - 'file.inFolder("学习/知识体系/命题")'
+    - 'type == "note"'
+views:
+  - type: table
+    name: 到达首次复习日
+    filters:
+      and:
+        - 'next_review <= today()'
+    order:
+      - file.name
+      - next_review
+  - type: table
+    name: 全部命题
+    order:
+      - file.name
+      - next_review
+      - status
