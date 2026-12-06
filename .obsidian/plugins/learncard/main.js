@@ -65,7 +65,7 @@ class LearnCardView extends ItemView {
 
   getViewType() { return VIEW_TYPE; }
   getDisplayText() { return "LearnCard"; }
-  getIcon() { return "book-open-check"; }
+  getIcon() { return "book-open"; }
 
   async onOpen() { this.contentEl.addClass("lcd-view"); await this.renderList(); }
   async onClose() { this.contentEl.empty(); }
@@ -333,7 +333,7 @@ module.exports = class LearnCardPlugin extends Plugin {
 
     this.registerView(VIEW_TYPE, (leaf) => new LearnCardView(leaf, this));
 
-    this.addRibbonIcon("book-open-check", "LearnCard", () => this.activateView());
+    this.addRibbonIcon("book-open", "LearnCard", () => this.activateView());
 
     this.addCommand({
       id: "open-panel",
@@ -373,7 +373,9 @@ module.exports = class LearnCardPlugin extends Plugin {
     const ws = this.app.workspace;
     let leaf = ws.getLeavesOfType(VIEW_TYPE)[0];
     if (!leaf) {
-      leaf = ws.getRightLeaf(false);
+      // 新版 Obsidian 里 getRightLeaf(false) 可能返回 null，兜一层
+      leaf = ws.getRightLeaf(false) || ws.getRightLeaf(true) || ws.getLeaf(true);
+      if (!leaf) { new Notice("LearnCard：无法创建侧栏面板"); return; }
       await leaf.setViewState({ type: VIEW_TYPE, active: true });
     }
     ws.revealLeaf(leaf);
