@@ -1,39 +1,57 @@
-/* LearnCard for Obsidian — 侧边栏面板 */
+/* LearnCard for Obsidian — 侧栏面板
+   参照 Chronote 的视觉语言：卡片式行项、Obsidian 主题变量、6px 圆角、克制的 hover。 */
 
-.lcd-view {
-  padding: 10px 12px 20px;
+.lcd-root {
+  padding: 12px 12px 24px;
   font-size: 13.5px;
+  height: 100%;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
-  min-height: 100%;
+  box-sizing: border-box;
 }
 
-/* ---- 顶部 ---- */
-.lcd-panel-head {
+/* ---------- 顶栏 ---------- */
+
+.lcd-hd {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 10px;
   padding-bottom: 8px;
+  margin-bottom: 12px;
   border-bottom: 1px solid var(--background-modifier-border);
 }
 
-.lcd-panel-title {
+.lcd-title {
+  margin: 0;
+  font-size: 15px;
   font-weight: 600;
-  font-size: 14px;
   letter-spacing: 0.02em;
+  flex: 1;
+  color: var(--text-normal);
+}
+
+.lcd-hd-deck {
+  font-size: 11px;
+  color: var(--text-faint);
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .lcd-icon-btn {
   appearance: none;
   background: transparent;
   border: 0;
-  padding: 2px 6px;
+  padding: 3px;
   cursor: pointer;
   color: var(--text-muted);
-  font-size: 14px;
-  border-radius: 3px;
-  line-height: 1;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.1s ease, color 0.1s ease;
 }
 
 .lcd-icon-btn:hover {
@@ -41,49 +59,84 @@
   color: var(--text-normal);
 }
 
-/* ---- 统计 ---- */
-.lcd-stat {
-  font-size: 12px;
-  color: var(--text-muted);
-  margin-bottom: 12px;
+.lcd-icon-btn .svg-icon {
+  width: 15px;
+  height: 15px;
 }
 
-.lcd-stat b {
-  font-size: 22px;
-  font-weight: 400;
-  color: var(--text-normal);
-  margin-right: 2px;
+/* ---------- 进度条 ---------- */
+
+.lcd-progress {
+  height: 2px;
+  background: var(--background-modifier-border);
+  border-radius: 1px;
+  overflow: hidden;
+  margin-bottom: 14px;
 }
 
-/* ---- 卡组列表 ---- */
-.lcd-deck-list {
-  flex: 1;
-  overflow-y: auto;
-  margin: 0 -6px;
+.lcd-progress-fill {
+  height: 100%;
+  background: var(--interactive-accent);
+  transition: width 0.3s ease;
 }
 
-.lcd-deck {
-  padding: 9px 8px;
-  border-radius: 4px;
+/* ---------- 分区 ---------- */
+
+.lcd-sec {
+  margin-bottom: 18px;
+}
+
+.lcd-sec-title {
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.lcd-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* ---------- 卡组卡片 ---------- */
+
+.lcd-card {
+  padding: 9px 11px;
+  border-radius: 6px;
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
   cursor: pointer;
-  border-bottom: 1px solid var(--background-modifier-border);
+  transition: background 0.1s ease, border-color 0.1s ease, transform 0.1s ease;
 }
 
-.lcd-deck:hover {
-  background: var(--background-modifier-hover);
+.lcd-card:hover {
+  background: var(--background-primary-alt);
+  border-color: var(--background-modifier-border-hover);
 }
 
-.lcd-deck-top {
+.lcd-card:active {
+  transform: scale(0.995);
+}
+
+.lcd-card.is-due {
+  border-left: 2px solid var(--interactive-accent);
+}
+
+.lcd-card-top {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 2px;
+  margin-bottom: 3px;
 }
 
-.lcd-deck-name {
-  font-size: 13.5px;
-  font-weight: 500;
+.lcd-card-name {
   flex: 1;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-normal);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -91,25 +144,28 @@
 
 .lcd-badge {
   flex: 0 0 auto;
-  font-size: 11px;
-  min-width: 18px;
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  min-width: 17px;
+  height: 17px;
+  line-height: 17px;
   text-align: center;
   padding: 0 5px;
   border-radius: 9px;
   background: var(--interactive-accent);
   color: var(--text-on-accent);
-  line-height: 17px;
 }
 
-.lcd-deck-sub {
-  font-size: 11.5px;
-  color: var(--text-muted);
+.lcd-card-sub {
+  font-size: 11px;
+  color: var(--text-faint);
 }
 
-/* ---- 底部 ---- */
-.lcd-panel-foot {
-  margin-top: 12px;
-  padding-top: 10px;
+/* ---------- 底部 ---------- */
+
+.lcd-foot {
+  margin-top: auto;
+  padding-top: 12px;
   border-top: 1px solid var(--background-modifier-border);
   display: flex;
   flex-direction: column;
@@ -120,78 +176,114 @@
   width: 100%;
 }
 
-/* ---- 通用 ---- */
-.lcd-dim { color: var(--text-muted); }
-.lcd-faint { color: var(--text-faint); }
-.lcd-tiny { font-size: 11.5px; line-height: 1.5; }
-.lcd-empty { padding: 18px 4px; }
-.lcd-empty p { margin: 0 0 6px; }
+/* ---------- 空状态 ---------- */
 
-/* ---- 答题 ---- */
+.lcd-empty {
+  padding: 26px 4px;
+  text-align: center;
+}
+
+.lcd-empty-title {
+  font-size: 14px;
+  font-weight: 500;
+  margin: 0 0 6px;
+  color: var(--text-normal);
+}
+
+.lcd-empty p.lcd-dim {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* ---------- 答题 ---------- */
+
 .lcd-body {
-  flex: 1;
-  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 10px;
+  margin-bottom: 4px;
 }
 
 .lcd-q-text {
   font-size: 15px;
   line-height: 1.5;
   font-weight: 600;
-  margin-top: 2px;
+  color: var(--text-normal);
 }
 
 .lcd-scope {
   align-self: flex-start;
   font-size: 10px;
-  color: var(--text-warning, #a9701c);
+  line-height: 16px;
+  color: var(--text-warning);
   border: 1px solid currentColor;
-  border-radius: 2px;
-  padding: 0 4px;
+  border-radius: 3px;
+  padding: 0 5px;
   opacity: 0.85;
 }
 
 .lcd-ref {
   border-top: 1px solid var(--background-modifier-border);
   border-bottom: 1px solid var(--background-modifier-border);
-  padding: 5px 0;
+  padding: 6px 0;
   font-size: 12px;
   color: var(--text-muted);
 }
 
-.lcd-ref summary { cursor: pointer; font-size: 11.5px; }
-.lcd-ref p { margin: 6px 0 2px; line-height: 1.65; }
+.lcd-ref summary {
+  cursor: pointer;
+  font-size: 11.5px;
+  color: var(--text-faint);
+}
+
+.lcd-ref summary:hover {
+  color: var(--text-normal);
+}
+
+.lcd-ref p {
+  margin: 7px 0 3px;
+  line-height: 1.65;
+}
 
 .lcd-input {
   width: 100%;
   resize: vertical;
   font-size: 13.5px;
   line-height: 1.65;
-  padding: 8px 10px;
-  min-height: 96px;
+  padding: 9px 11px;
+  min-height: 104px;
+  border-radius: 6px;
+  box-sizing: border-box;
 }
 
-/* ---- 反馈 ---- */
+.lcd-input:focus {
+  outline: none;
+  border-color: var(--interactive-accent);
+}
+
+/* ---------- 反馈 ---------- */
+
 .lcd-feedback {
-  margin-top: 14px;
+  margin-top: 16px;
+  padding-top: 12px;
   border-top: 1px solid var(--background-modifier-border);
-  padding-top: 10px;
 }
 
 .lcd-fb-head {
   display: flex;
   align-items: baseline;
   gap: 8px;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 
 .lcd-score {
-  font-size: 28px;
+  font-size: 30px;
   font-weight: 400;
   line-height: 1;
   letter-spacing: -0.02em;
+  color: var(--text-normal);
+  font-variant-numeric: tabular-nums;
 }
 
 .lcd-pts {
@@ -202,20 +294,29 @@
 
 .lcd-pts li {
   display: flex;
-  gap: 7px;
+  gap: 8px;
   align-items: flex-start;
-  padding: 6px 0;
+  padding: 7px 0;
   border-bottom: 1px solid var(--background-modifier-border);
   font-size: 12.5px;
   line-height: 1.55;
 }
 
-.lcd-pts li:last-child { border-bottom: none; }
+.lcd-pts li:last-child {
+  border-bottom: none;
+}
 
-.lcd-mk { flex: 0 0 auto; font-size: 12px; opacity: 0.85; }
-.lcd-pts li.is-hit .lcd-mk { color: var(--text-success, #2b7a4f); }
-.lcd-pts li.is-miss .lcd-mk { color: var(--text-muted); }
-.lcd-pts li.is-err .lcd-mk { color: var(--text-error, #c93f31); }
+.lcd-mk {
+  flex: 0 0 auto;
+  font-size: 12px;
+  opacity: 0.9;
+  width: 12px;
+  text-align: center;
+}
+
+.lcd-pts li.is-hit .lcd-mk { color: var(--text-success); }
+.lcd-pts li.is-miss .lcd-mk { color: var(--text-faint); }
+.lcd-pts li.is-err .lcd-mk { color: var(--text-error); }
 .lcd-pts li.is-miss > div { color: var(--text-muted); }
 
 .lcd-why {
@@ -226,62 +327,67 @@
 }
 
 .lcd-verdict {
-  margin: 10px 0 0;
-  padding: 8px 10px;
+  margin: 12px 0 0;
+  padding: 9px 11px;
+  border-radius: 6px;
   border-left: 2px solid var(--text-normal);
   background: var(--background-secondary);
   font-size: 12.5px;
   line-height: 1.65;
+  color: var(--text-normal);
 }
 
 .lcd-next {
   margin: 8px 0 0;
   font-size: 11px;
-  color: var(--text-muted);
+  color: var(--text-faint);
 }
 
 .lcd-error {
-  color: var(--text-error, #c93f31);
+  color: var(--text-error);
   font-size: 12.5px;
   line-height: 1.55;
 }
 
-/* ---- 结果 ---- */
+/* ---------- 结果 ---------- */
+
 .lcd-hero {
-  padding: 8px 0 14px;
+  padding: 10px 0 16px;
   border-bottom: 1px solid var(--background-modifier-border);
+  margin-bottom: 12px;
 }
 
 .lcd-hero-num {
-  font-size: 44px;
+  font-size: 46px;
   line-height: 1;
   letter-spacing: -0.03em;
-  margin-bottom: 4px;
+  color: var(--text-normal);
+  margin-bottom: 6px;
+  font-variant-numeric: tabular-nums;
 }
 
 .lcd-report {
   list-style: none;
-  margin: 12px 0 0;
+  margin: 0;
   padding: 0;
   flex: 1;
-  overflow-y: auto;
 }
 
 .lcd-report li {
   display: flex;
-  gap: 8px;
+  gap: 10px;
   align-items: baseline;
-  padding: 6px 0;
+  padding: 7px 0;
   border-bottom: 1px solid var(--background-modifier-border);
   font-size: 12px;
   line-height: 1.5;
 }
 
 .lcd-report-score {
-  flex: 0 0 auto;
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
+  flex: 0 0 26px;
+  font-size: 12.5px;
   color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .lcd-report-q {
@@ -289,4 +395,11 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  color: var(--text-normal);
 }
+
+/* ---------- 通用 ---------- */
+
+.lcd-dim { color: var(--text-muted); }
+.lcd-tiny { font-size: 11.5px; line-height: 1.5; }
+.lcd-tiny.lcd-dim { margin: 0; }

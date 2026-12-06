@@ -11,7 +11,7 @@
  *   .learn/state/<id>.state.json     学习状态（跟人走）
  */
 
-const { Plugin, ItemView, Notice, PluginSettingTab, Setting, TFile, WorkspaceLeaf } = require("obsidian");
+const { Plugin, ItemView, Notice, PluginSettingTab, Setting, TFile, WorkspaceLeaf, setIcon } = require("obsidian");
 
 const VIEW_TYPE = "learncard-view";
 const DEFAULTS = { baseUrl: "https://api.deepseek.com/v1", model: "deepseek-flash", apiKey: "", questionCount: 5 };
@@ -65,84 +65,105 @@ class LearnCardView extends ItemView {
 
   getViewType() { return VIEW_TYPE; }
   getDisplayText() { return "LearnCard"; }
-  getIcon() { return "book-open"; }
+  getIcon() { return "brain"; }
 
-  async onOpen() { this.contentEl.addClass("lcd-view"); await this.renderList(); }
-  async onClose() { this.contentEl.empty(); }
+  root() {
+    // containerEl.children[0] 是 view-header，[1] 是 view-content
+    const el = this.containerEl.children[1] || this.contentEl;
+    el.addClass("lcd-root");
+    return el;
+  }
+
+  async onOpen() { await this.renderList(); }
+  async onClose() { this.root().empty(); }
 
   /* ---------- 列表 ---------- */
 
   async renderList() {
     this.mode = "list";
-    const c = this.contentEl;
+    const c = this.root();
     c.empty();
 
-    const head = c.createDiv({ cls: "lcd-panel-head" });
-    head.createEl("span", { text: "LearnCard", cls: "lcd-panel-title" });
-    const refresh = head.createEl("button", { text: "↻", cls: "lcd-icon-btn" });
-    refresh.addEventListener("click", () => this.renderList());
+    const hd = c.createDiv({ cls: "lcd-hd" });
+    hd.createEl("h1", { text: "LearnCard", cls: "lcd-title" });
+    const btnRefresh = hd.createEl("button", { cls: "lcd-icon-btn" });
+    setIcon(btnRefresh, "refresh-cw");
+    btnRefresh.setAttribute("aria-label", "刷新");
+    btnRefresh.addEventListener("click", () => this.renderList());
 
     const decks = await this.plugin.listDecks();
     if (!decks.length) {
       const empty = c.createDiv({ cls: "lcd-empty" });
-      empty.createEl("p", { text: "还没有卡组。" });
+      empty.createEl("p", { text: "还没有卡组", cls: "lcd-empty-title" });
       empty.createEl("p", {
         text: "打开一篇笔记，点下面的「从此笔记生成卡组」。",
         cls: "lcd-dim",
       });
+      this.renderFoot(c);
+      return;
     }
 
-    // 统计
-    let dueTotal = 0;
+    // 逐个算到期
     const rows = [];
     for (const { path, deck } of decks) {
       const st = await this.plugin.loadState(deck.id);
-      let due = 0;
+      let due = 0, last = null;
       for (const q of deck.questions) {
         const card = st && st.cards && st.cards[hashKey(q.q)];
         if (!card || !card.due || Date.parse(card.due) <= Date.now()) due += 1;
+        if (card && typeof card.lastScore === "number") {
+          last = last === null ? card.lastScore : Math.min(last, card.lastScore);
+        }
       }
-      dueTotal += due;
-      rows.push({ path, deck, due, state: st });
+      rows.push({ path, deck, due, state: st, last });
+    }
+    const dueRows = rows.filter((r) => r.due > 0).sort((a, b) => b.due - a.due);
+    const restRows = rows.filter((r) => r.due === 0);
+
+    if (dueRows.length) {
+      const sec = c.createDiv({ cls: "lcd-sec" });
+      sec.createEl("h2", { text: "待复习 (" + dueRows.length + ")", cls: "lcd-sec-title" });
+      const ul = sec.createEl("div", { cls: "lcd-cards" });
+      dueRows.forEach((r) => this.renderDeckCard(ul, r, true));
     }
 
-    if (decks.length) {
-      const stat = c.createDiv({ cls: "lcd-stat" });
-      stat.createEl("b", { text: String(dueTotal) });
-      stat.createEl("span", { text: dueTotal === 1 ? " 张待复习" : " 张待复习" });
+    if (restRows.length) {
+      const sec = c.createDiv({ cls: "lcd-sec" });
+      sec.createEl("h2", { text: "全部卡组 (" + restRows.length + ")", cls: "lcd-sec-title" });
+      const ul = sec.createEl("div", { cls: "lcd-cards" });
+      restRows.forEach((r) => this.renderDeckCard(ul, r, false));
     }
 
-    const list = c.createDiv({ cls: "lcd-deck-list" });
-    for (const r of rows) {
-      const row = list.createDiv({ cls: "lcd-deck" });
-      const top = row.createDiv({ cls: "lcd-deck-top" });
-      top.createSpan({ text: r.deck.title || r.deck.id, cls: "lcd-deck-name" });
-      if (r.due > 0) top.createSpan({ text: String(r.due), cls: "lcd-badge" });
-      row.createDiv({
-        text: r.deck.questions.length + " 题" + (r.state ? " · 已练过" : " · 没练过"),
-        cls: "lcd-deck-sub",
-      });
-      row.addEventListener("click", () => this.startDeck(r.deck, r.state));
-    }
+    this.renderFoot(c);
+  }
 
-    const foot = c.createDiv({ cls: "lcd-panel-foot" });
+  renderDeckCard(parent, r, isDue) {
+    const card = parent.createDiv({ cls: "lcd-card" + (isDue ? " is-due" : "") });
+    card.addEventListener("click", () => this.startDeck(r.deck, r.state));
+
+    const top = card.createDiv({ cls: "lcd-card-top" });
+    top.createSpan({ text: r.deck.title || r.deck.id, cls: "lcd-card-name" });
+    if (r.due > 0) top.createSpan({ text: String(r.due), cls: "lcd-badge" });
+
+    const meta = [];
+    meta.push(r.deck.questions.length + " 题");
+    if (r.state) meta.push("练过 " + Object.keys(r.state.cards || {}).length + " 题");
+    if (r.last !== null) meta.push("最低 " + r.last + " 分");
+    card.createDiv({ text: meta.join(" · "), cls: "lcd-card-sub" });
+  }
+
+  renderFoot(c) {
+    const foot = c.createDiv({ cls: "lcd-foot" });
     const gen = foot.createEl("button", { text: "从此笔记生成卡组", cls: "mod-cta lcd-wide" });
     gen.addEventListener("click", () => this.generateHere());
-    const hint = foot.createEl("p", {
-      text: "数据在 .learn/decks/ 和 .learn/state/",
-      cls: "lcd-dim lcd-tiny",
-    });
+    foot.createEl("p", { text: "数据在 .learn/decks/ 与 .learn/state/", cls: "lcd-dim lcd-tiny" });
   }
 
   async generateHere() {
     if (this.loading) return;
     const file = this.app.workspace.getActiveFile();
-    if (!file || !(file instanceof TFile)) {
-      new Notice("先打开一篇笔记");
-      return;
-    }
+    if (!file || !(file instanceof TFile)) { new Notice("先打开一篇笔记"); return; }
     this.loading = true;
-    const btnText = "生成中…";
     const not = new Notice("LearnCard：正在生成卡组…（20–60 秒）", 0);
     try {
       const res = await this.plugin.generateForFile(file);
@@ -178,13 +199,19 @@ class LearnCardView extends ItemView {
     if (this.i >= this.deck.questions.length) return this.renderReport();
 
     const q = this.deck.questions[this.i];
-    const c = this.contentEl;
+    const c = this.root();
     c.empty();
 
-    const head = c.createDiv({ cls: "lcd-panel-head" });
-    const back = head.createEl("button", { text: "←", cls: "lcd-icon-btn" });
+    const head = c.createDiv({ cls: "lcd-hd" });
+    const back = head.createEl("button", { cls: "lcd-icon-btn" });
+    setIcon(back, "arrow-left");
     back.addEventListener("click", () => this.renderList());
-    head.createEl("span", { text: "Q" + (this.i + 1) + " / " + this.deck.questions.length, cls: "lcd-dim lcd-tiny" });
+    head.createSpan({ text: "Q" + (this.i + 1) + " / " + this.deck.questions.length, cls: "lcd-dim lcd-tiny" });
+    head.createSpan({ text: this.deck.title || "", cls: "lcd-hd-deck" });
+
+    const bar = c.createDiv({ cls: "lcd-progress" });
+    const fill = bar.createDiv({ cls: "lcd-progress-fill" });
+    fill.style.width = Math.round((this.i / this.deck.questions.length) * 100) + "%";
 
     const body = c.createDiv({ cls: "lcd-body" });
     if (q.scope === "text") body.createSpan({ text: "考论证", cls: "lcd-scope" });
@@ -288,13 +315,14 @@ class LearnCardView extends ItemView {
 
   async renderReport() {
     this.mode = "report";
-    const c = this.contentEl;
+    const c = this.root();
     c.empty();
 
-    const head = c.createDiv({ cls: "lcd-panel-head" });
-    const back = head.createEl("button", { text: "←", cls: "lcd-icon-btn" });
+    const head = c.createDiv({ cls: "lcd-hd" });
+    const back = head.createEl("button", { cls: "lcd-icon-btn" });
+    setIcon(back, "arrow-left");
     back.addEventListener("click", () => this.renderList());
-    head.createEl("span", { text: "这一轮做完了", cls: "lcd-dim lcd-tiny" });
+    head.createSpan({ text: "这一轮做完了", cls: "lcd-dim lcd-tiny" });
 
     const rows = this.answers;
     const avg = rows.length ? Math.round(rows.reduce((a, r) => a + r.score, 0) / rows.length) : 0;
@@ -315,7 +343,7 @@ class LearnCardView extends ItemView {
       li.createSpan({ text: r.question, cls: "lcd-report-q" });
     });
 
-    const foot = c.createDiv({ cls: "lcd-panel-foot" });
+    const foot = c.createDiv({ cls: "lcd-foot" });
     const again = foot.createEl("button", { text: "再练一遍", cls: "lcd-wide" });
     again.addEventListener("click", () => this.startDeck(this.deck, this.state));
     foot.createEl("p", {
@@ -333,7 +361,7 @@ module.exports = class LearnCardPlugin extends Plugin {
 
     this.registerView(VIEW_TYPE, (leaf) => new LearnCardView(leaf, this));
 
-    this.addRibbonIcon("book-open", "LearnCard", () => this.activateView());
+    this.addRibbonIcon("brain", "LearnCard", () => this.activateView());
 
     this.addCommand({
       id: "open-panel",
