@@ -483,3 +483,68 @@
   max-height: 220px;
   overflow: auto;
 }
+
+/* ---------- 按钮（不依赖 Obsidian 的按钮类，跟随 --lcd-* 主题） ---------- */
+
+.lcd-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1px solid var(--lcd-border);
+  background: var(--lcd-bg-alt);
+  color: var(--lcd-text);
+  border-radius: 6px;
+  padding: 7px 12px;
+  font-size: 13px;
+  line-height: 1.4;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.12s ease, border-color 0.12s ease, opacity 0.12s ease;
+  box-shadow: none;
+}
+
+.lcd-btn:hover {
+  background: var(--lcd-hover);
+  border-color: var(--lcd-border-hover);
+}
+
+.lcd-btn:active {
+  transform: scale(0.995);
+}
+
+.lcd-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.lcd-btn-primary {
+  background: var(--lcd-accent);
+  border-color: var(--lcd-accent);
+  color: var(--lcd-on-accent);
+  font-weight: 500;
+}
+
+.lcd-btn-primary:hover {
+  background: var(--lcd-accent);
+  border-color: var(--lcd-accent);
+  filter: brightness(1.08);
+}
+
+/* 输入框 / details 也显式跟随主题，避免继承 Obsidian 的深色底 */
+.lcd-root textarea,
+.lcd-root input[type="text"] {
+  background: var(--lcd-bg);
+  color: var(--lcd-text);
+  border: 1px solid var(--lcd-border);
+}
+
+.lcd-root textarea::placeholder {
+  color: var(--lcd-faint);
+}
+
+.lcd-root details > summary {
+  color: var(--lcd-faint);
+}
+
+.lcd-root details[open] > summary {
+  color: var(--lcd-muted);
+}

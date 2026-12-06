@@ -14,7 +14,7 @@
 const { Plugin, ItemView, Notice, PluginSettingTab, Setting, TFile, WorkspaceLeaf, setIcon } = require("obsidian");
 
 const VIEW_TYPE = "learncard-view";
-const DEFAULTS = { baseUrl: "https://api.deepseek.com/v1", model: "deepseek-flash", apiKey: "", questionCount: 5, theme: "auto" };
+const DEFAULTS = { baseUrl: "https://api.deepseek.com/v1", model: "deepseek-flash", apiKey: "", questionCount: 5, theme: "auto", dataDir: ".learn" };
 const LADDER = [1, 3, 7, 21, 60, 180]; // 插件版用固定阶梯；网页版用 FSRS
 
 /* ---------------- 工具 ---------------- */
@@ -190,9 +190,13 @@ class LearnCardView extends ItemView {
 
   renderFoot(c) {
     const foot = c.createDiv({ cls: "lcd-foot" });
-    const gen = foot.createEl("button", { text: "从此笔记生成卡组", cls: "mod-cta lcd-wide" });
+    const gen = foot.createEl("button", { text: "从此笔记生成卡组", cls: "lcd-btn lcd-btn-primary lcd-wide" });
     gen.addEventListener("click", () => this.generateHere());
-    foot.createEl("p", { text: "数据在 .learn/decks/ 与 .learn/state/", cls: "lcd-dim lcd-tiny" });
+    const dirLine = foot.createEl("p", { cls: "lcd-dim lcd-tiny lcd-dir-line" });
+    dirLine.createSpan({ text: this.plugin.absPath(this.plugin.dataRoot()) });
+    dirLine.style.cursor = "pointer";
+    dirLine.setAttribute("title", "点击在文件管理器中打开");
+    dirLine.addEventListener("click", () => this.plugin.openDataFolder());
   }
 
   async generateHere() {
@@ -265,8 +269,8 @@ class LearnCardView extends ItemView {
     ta.rows = 6;
 
     const foot = c.createDiv({ cls: "lcd-panel-foot" });
-    const submit = foot.createEl("button", { text: "提交", cls: "mod-cta lcd-wide" });
-    const next = foot.createEl("button", { text: "下一题 →", cls: "mod-warning lcd-wide" });
+    const submit = foot.createEl("button", { text: "提交", cls: "lcd-btn lcd-btn-primary lcd-wide" });
+    const next = foot.createEl("button", { text: "下一题 →", cls: "lcd-btn lcd-btn-primary lcd-wide" });
     next.style.display = "none";
 
     const fb = c.createDiv({ cls: "lcd-feedback" });
@@ -380,7 +384,7 @@ class LearnCardView extends ItemView {
     });
 
     const foot = c.createDiv({ cls: "lcd-foot" });
-    const again = foot.createEl("button", { text: "再练一遍", cls: "lcd-wide" });
+    const again = foot.createEl("button", { text: "再练一遍", cls: "lcd-btn lcd-btn-primary lcd-wide" });
     again.addEventListener("click", () => this.startDeck(this.deck, this.state));
     foot.createEl("p", {
       text: "已写入 " + this.plugin.statePath(this.deck.id),
@@ -515,8 +519,8 @@ module.exports = class LearnCardPlugin extends Plugin {
       questions,
     };
 
-    await this.ensureFolder(".learn/decks");
-    const path = ".learn/decks/" + deck.id + ".learn.json";
+    await this.ensureFolder(this.deckDir());
+    const path = this.deckDir() + "/" + deck.id + ".learn.json";
     await this.writeJson(path, deck);
     return { count: questions.length, path };
   }
@@ -596,7 +600,7 @@ module.exports = class LearnCardPlugin extends Plugin {
   }
 
   async listDecks() {
-    const dir = ".learn/decks";
+    const dir = this.deckDir();
     if (!(await this.app.vault.adapter.exists(dir))) return [];
     const listing = await this.app.vault.adapter.list(dir);
     const out = [];
@@ -610,13 +614,41 @@ module.exports = class LearnCardPlugin extends Plugin {
     return out;
   }
 
-  statePath(id) { return ".learn/state/" + id + ".state.json"; }
+  /* 数据目录：默认 .learn，可在设置里改 */
+  dataRoot() {
+    const d = String((this.settings && this.settings.dataDir) || ".learn").trim().replace(/^\/+|\/+$/g, "");
+    return d || ".learn";
+  }
+  deckDir() { return this.dataRoot() + "/decks"; }
+  stateDir() { return this.dataRoot() + "/state"; }
+  statePath(id) { return this.stateDir() + "/" + id + ".state.json"; }
+
+  /** 绝对路径（桌面端才有意义；移动端 adapter 没有 getBasePath） */
+  absPath(rel) {
+    try {
+      const a = this.app.vault.adapter;
+      const base = a.getBasePath ? a.getBasePath() : "";
+      return base ? base + "/" + rel : rel;
+    } catch (e) { return rel; }
+  }
+
+  async openDataFolder() {
+    const rel = this.dataRoot();
+    try {
+      await this.ensureFolder(this.deckDir());
+      const full = this.absPath(rel);
+      if (this.app.showInFolder) { await this.app.showInFolder(full); return; }
+      new Notice("当前环境不支持打开文件夹，路径：" + full, 8000);
+    } catch (e) {
+      new Notice("打开失败：" + (e.message || e) + "\n路径：" + this.absPath(rel), 8000);
+    }
+  }
   async loadState(id) {
     const s = await this.readJson(this.statePath(id));
     return s && s.kind === "learn-state" ? s : null;
   }
   async saveState(state) {
-    await this.ensureFolder(".learn/state");
+    await this.ensureFolder(this.stateDir());
     await this.writeJson(this.statePath(state.id), state);
   }
 };
@@ -672,7 +704,33 @@ class LearnCardSettingTab extends PluginSettingTab {
       .setDesc("如果左侧栏图标没出现，用这个按钮直接打开面板；也可以用命令面板搜「LearnCard」。")
       .addButton((b) => b.setButtonText("打开面板").onClick(() => this.plugin.activateView()));
 
-    new Setting(containerEl).setName("数据位置")
-      .setDesc("卡组在 .learn/decks/，学习状态在 .learn/state/。和网页版格式相同，可以互相导入。");
+    const dirSetting = new Setting(containerEl)
+      .setName("数据目录")
+      .setDesc("相对于库根目录。默认 .learn。改成别的目录后，旧数据不会自动搬过去——需要手动复制。")
+      .addText((t) => t
+        .setPlaceholder(".learn")
+        .setValue(this.plugin.settings.dataDir || ".learn")
+        .onChange(async (v) => {
+          this.plugin.settings.dataDir = v.trim() || ".learn";
+          await this.plugin.saveSettings();
+          this.refreshPathInfo();
+          this.plugin.refreshViews();
+        }))
+      .addButton((b) => b.setButtonText("打开文件夹").onClick(() => this.plugin.openDataFolder()));
+
+    const pathInfo = containerEl.createEl("p", { cls: "setting-item-description" });
+    this.refreshPathInfo = () => {
+      const p = this.plugin;
+      pathInfo.setText(
+        "实际位置：" + p.absPath(p.dataRoot()) +
+        "\n卡组：" + p.absPath(p.deckDir()) +
+        "\n状态：" + p.absPath(p.stateDir())
+      );
+      pathInfo.style.whiteSpace = "pre-wrap";
+      pathInfo.style.wordBreak = "break-all";
+      pathInfo.style.fontFamily = "var(--font-monospace)";
+      pathInfo.style.fontSize = "11px";
+    };
+    this.refreshPathInfo();
   }
 }
