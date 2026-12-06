@@ -134,10 +134,12 @@ class LearnCardView extends ItemView {
     const decks = await this.plugin.listDecks();
     if (!decks.length) {
       const empty = c.createDiv({ cls: "lcd-empty" });
+      const ico = empty.createDiv({ cls: "lcd-empty-icon" });
+      setIcon(ico, "layers");
       empty.createEl("p", { text: "还没有卡组", cls: "lcd-empty-title" });
       empty.createEl("p", {
         text: "打开一篇笔记，点下面的「从此笔记生成卡组」。",
-        cls: "lcd-dim",
+        cls: "lcd-empty-sub",
       });
       this.renderFoot(c);
       return;
@@ -260,7 +262,7 @@ class LearnCardView extends ItemView {
     const body = c.createDiv({ cls: "lcd-body" });
     if (q.scope === "text") body.createSpan({ text: "考论证", cls: "lcd-scope" });
     body.createEl("div", { text: q.q, cls: "lcd-q-text" });
-    if (q.hint) body.createEl("div", { text: q.hint, cls: "lcd-dim lcd-tiny" });
+    if (q.hint) body.createEl("div", { text: q.hint, cls: "lcd-hint" });
 
     if (q.ref) {
       const det = body.createEl("details", { cls: "lcd-ref" });
@@ -333,7 +335,8 @@ class LearnCardView extends ItemView {
   static renderFeedback(el, q, r, state, hashFn) {
     el.empty();
     const head = el.createDiv({ cls: "lcd-fb-head" });
-    head.createSpan({ text: String(r.score), cls: "lcd-score" });
+    const lvl = r.score >= 85 ? "high" : r.score >= 60 ? "mid" : "low";
+    head.createSpan({ text: String(r.score), cls: "lcd-score " + lvl });
     head.createSpan({ text: r.hits.length + " / " + q.points.length + " 个要点", cls: "lcd-dim lcd-tiny" });
 
     const ul = el.createEl("ul", { cls: "lcd-pts" });
@@ -378,7 +381,7 @@ class LearnCardView extends ItemView {
 
     const hero = c.createDiv({ cls: "lcd-hero" });
     hero.createDiv({ text: String(avg), cls: "lcd-hero-num" });
-    hero.createDiv({ text: "平均分 · 覆盖 " + hits + " / " + pts + " 个要点", cls: "lcd-dim lcd-tiny" });
+    hero.createDiv({ text: "平均分 · 覆盖 " + hits + " / " + pts + " 个要点", cls: "lcd-hero-cap" });
 
     const list = c.createEl("ul", { cls: "lcd-report" });
     rows.forEach((r, i) => {
