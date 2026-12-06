@@ -14,7 +14,7 @@
 const { Plugin, ItemView, Notice, PluginSettingTab, Setting, TFile, WorkspaceLeaf, setIcon } = require("obsidian");
 
 const VIEW_TYPE = "learncard-view";
-const DEFAULTS = { baseUrl: "https://api.deepseek.com/v1", model: "deepseek-flash", apiKey: "", questionCount: 5 };
+const DEFAULTS = { baseUrl: "https://api.deepseek.com/v1", model: "deepseek-flash", apiKey: "", questionCount: 5, theme: "auto" };
 const LADDER = [1, 3, 7, 21, 60, 180]; // 插件版用固定阶梯；网页版用 FSRS
 
 /* ---------------- 工具 ---------------- */
@@ -68,24 +68,60 @@ class LearnCardView extends ItemView {
   getIcon() { return "brain"; }
 
   root() {
-    // containerEl.children[0] 是 view-header，[1] 是 view-content
-    const el = this.containerEl.children[1] || this.contentEl;
+    // contentEl 是 Obsidian 官方推荐的容器；containerEl.children[1] 作为兜底
+    const el = this.contentEl || this.containerEl.children[1];
     el.addClass("lcd-root");
+    const t = (this.plugin.settings && this.plugin.settings.theme) || "auto";
+    el.setAttribute("data-lcd-theme", t);
     return el;
   }
 
-  async onOpen() { await this.renderList(); }
-  async onClose() { this.root().empty(); }
+  applyTheme() {
+    const el = this.contentEl || this.containerEl.children[1];
+    if (!el) return;
+    el.setAttribute("data-lcd-theme", (this.plugin.settings && this.plugin.settings.theme) || "auto");
+  }
+
+  async onOpen() {
+    try {
+      await this.renderList();
+    } catch (e) {
+      const el = this.contentEl || this.containerEl.children[1];
+      if (el) {
+        el.empty();
+        el.addClass("lcd-root");
+        const box = el.createDiv({ cls: "lcd-error-box" });
+        box.createEl("p", { text: "LearnCard 面板出错了", cls: "lcd-error" });
+        box.createEl("pre", { text: String((e && e.stack) || e).slice(0, 600), cls: "lcd-error-stack" });
+      }
+      console.error("[LearnCard] onOpen failed", e);
+    }
+  }
+  async onClose() { /* 保留 DOM，下次打开直接复用 */ }
 
   /* ---------- 列表 ---------- */
 
   async renderList() {
     this.mode = "list";
     const c = this.root();
+    this.applyTheme();
     c.empty();
 
     const hd = c.createDiv({ cls: "lcd-hd" });
     hd.createEl("h1", { text: "LearnCard", cls: "lcd-title" });
+    const btnTheme = hd.createEl("button", { cls: "lcd-icon-btn" });
+    setIcon(btnTheme, this.plugin.settings.theme === "dark" ? "sun" : "moon");
+    btnTheme.setAttribute("aria-label", "切换主题");
+    btnTheme.addEventListener("click", async () => {
+      const order = ["auto", "light", "dark"];
+      const cur = this.plugin.settings.theme || "auto";
+      const next = order[(order.indexOf(cur) + 1) % order.length];
+      this.plugin.settings.theme = next;
+      await this.plugin.saveSettings();
+      this.applyTheme();
+      this.renderList();
+    });
+
     const btnRefresh = hd.createEl("button", { cls: "lcd-icon-btn" });
     setIcon(btnRefresh, "refresh-cw");
     btnRefresh.setAttribute("aria-label", "刷新");
@@ -613,6 +649,20 @@ class LearnCardSettingTab extends PluginSettingTab {
       .addSlider((s) => s.setLimits(3, 8, 1).setValue(this.plugin.settings.questionCount)
         .setDynamicTooltip()
         .onChange(async (v) => { this.plugin.settings.questionCount = v; await this.plugin.saveSettings(); }));
+
+    new Setting(containerEl)
+      .setName("面板主题")
+      .setDesc("auto 跟随 Obsidian 主题；也可以强制浅色或深色。边栏顶部的按钮同样可以切换。")
+      .addDropdown((d) => d
+        .addOption("auto", "跟随 Obsidian")
+        .addOption("light", "浅色")
+        .addOption("dark", "深色")
+        .setValue(this.plugin.settings.theme || "auto")
+        .onChange(async (v) => {
+          this.plugin.settings.theme = v;
+          await this.plugin.saveSettings();
+          this.plugin.refreshViews();
+        }));
 
     new Setting(containerEl).setName("数据位置")
       .setDesc("卡组在 .learn/decks/，学习状态在 .learn/state/。和网页版格式相同，可以互相导入。");

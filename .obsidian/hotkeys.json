@@ -1,0 +1,10 @@
+{
+  "learncard:generate-deck": [
+    {
+      "modifiers": [
+        "Mod"
+      ],
+      "key": "M"
+    }
+  ]
+}

@@ -1,3 +1,63 @@
+/* ================= 主题 =================
+   三态：auto 跟随 Obsidian 主题（默认）/ light / dark
+   由 JS 在根节点写 data-lcd-theme */
+
+.lcd-root {
+  --lcd-bg: var(--background-primary);
+  --lcd-bg-alt: var(--background-primary-alt);
+  --lcd-bg-2: var(--background-secondary);
+  --lcd-border: var(--background-modifier-border);
+  --lcd-border-hover: var(--background-modifier-border-hover);
+  --lcd-hover: var(--background-modifier-hover);
+  --lcd-text: var(--text-normal);
+  --lcd-muted: var(--text-muted);
+  --lcd-faint: var(--text-faint);
+  --lcd-accent: var(--interactive-accent);
+  --lcd-on-accent: var(--text-on-accent);
+  --lcd-success: var(--text-success);
+  --lcd-error: var(--text-error);
+  --lcd-warning: var(--text-warning);
+  --lcd-shadow: none;
+}
+
+.lcd-root[data-lcd-theme="light"] {
+  --lcd-bg: #ffffff;
+  --lcd-bg-alt: #f6f6f8;
+  --lcd-bg-2: #f2f2f5;
+  --lcd-border: #e3e3e8;
+  --lcd-border-hover: #cfcfd6;
+  --lcd-hover: rgba(0, 0, 0, 0.055);
+  --lcd-text: #22222a;
+  --lcd-muted: #6b6b76;
+  --lcd-faint: #9a9aa4;
+  --lcd-accent: #705dcf;
+  --lcd-on-accent: #ffffff;
+  --lcd-success: #2b7a4f;
+  --lcd-error: #c93f31;
+  --lcd-warning: #a9701c;
+  background: var(--lcd-bg);
+  color: var(--lcd-text);
+}
+
+.lcd-root[data-lcd-theme="dark"] {
+  --lcd-bg: #1e1e22;
+  --lcd-bg-alt: #26262b;
+  --lcd-bg-2: #232328;
+  --lcd-border: #33333a;
+  --lcd-border-hover: #44444d;
+  --lcd-hover: rgba(255, 255, 255, 0.06);
+  --lcd-text: #dcdce2;
+  --lcd-muted: #9a9aa4;
+  --lcd-faint: #6b6b76;
+  --lcd-accent: #8b6ce8;
+  --lcd-on-accent: #ffffff;
+  --lcd-success: #4ec98a;
+  --lcd-error: #e86a5c;
+  --lcd-warning: #d9a24a;
+  background: var(--lcd-bg);
+  color: var(--lcd-text);
+}
+
 /* LearnCard for Obsidian — 侧栏面板
    参照 Chronote 的视觉语言：卡片式行项、Obsidian 主题变量、6px 圆角、克制的 hover。 */
 
@@ -5,6 +65,7 @@
   padding: 12px 12px 24px;
   font-size: 13.5px;
   height: 100%;
+  flex: 1 1 auto;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -19,7 +80,7 @@
   gap: 8px;
   padding-bottom: 8px;
   margin-bottom: 12px;
-  border-bottom: 1px solid var(--background-modifier-border);
+  border-bottom: 1px solid var(--lcd-border);
 }
 
 .lcd-title {
@@ -28,12 +89,12 @@
   font-weight: 600;
   letter-spacing: 0.02em;
   flex: 1;
-  color: var(--text-normal);
+  color: var(--lcd-text);
 }
 
 .lcd-hd-deck {
   font-size: 11px;
-  color: var(--text-faint);
+  color: var(--lcd-faint);
   max-width: 120px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -46,7 +107,7 @@
   border: 0;
   padding: 3px;
   cursor: pointer;
-  color: var(--text-muted);
+  color: var(--lcd-muted);
   border-radius: 4px;
   display: flex;
   align-items: center;
@@ -55,8 +116,8 @@
 }
 
 .lcd-icon-btn:hover {
-  background: var(--background-modifier-hover);
-  color: var(--text-normal);
+  background: var(--lcd-hover);
+  color: var(--lcd-text);
 }
 
 .lcd-icon-btn .svg-icon {
@@ -68,7 +129,7 @@
 
 .lcd-progress {
   height: 2px;
-  background: var(--background-modifier-border);
+  background: var(--lcd-border);
   border-radius: 1px;
   overflow: hidden;
   margin-bottom: 14px;
@@ -76,7 +137,7 @@
 
 .lcd-progress-fill {
   height: 100%;
-  background: var(--interactive-accent);
+  background: var(--lcd-accent);
   transition: width 0.3s ease;
 }
 
@@ -92,7 +153,7 @@
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--text-faint);
+  color: var(--lcd-faint);
 }
 
 .lcd-cards {
@@ -106,15 +167,15 @@
 .lcd-card {
   padding: 9px 11px;
   border-radius: 6px;
-  background: var(--background-primary);
-  border: 1px solid var(--background-modifier-border);
+  background: var(--lcd-bg);
+  border: 1px solid var(--lcd-border);
   cursor: pointer;
   transition: background 0.1s ease, border-color 0.1s ease, transform 0.1s ease;
 }
 
 .lcd-card:hover {
-  background: var(--background-primary-alt);
-  border-color: var(--background-modifier-border-hover);
+  background: var(--lcd-bg-alt);
+  border-color: var(--lcd-border-hover);
 }
 
 .lcd-card:active {
@@ -122,7 +183,7 @@
 }
 
 .lcd-card.is-due {
-  border-left: 2px solid var(--interactive-accent);
+  border-left: 2px solid var(--lcd-accent);
 }
 
 .lcd-card-top {
@@ -136,7 +197,7 @@
   flex: 1;
   font-size: 13px;
   font-weight: 500;
-  color: var(--text-normal);
+  color: var(--lcd-text);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -152,13 +213,13 @@
   text-align: center;
   padding: 0 5px;
   border-radius: 9px;
-  background: var(--interactive-accent);
-  color: var(--text-on-accent);
+  background: var(--lcd-accent);
+  color: var(--lcd-on-accent);
 }
 
 .lcd-card-sub {
   font-size: 11px;
-  color: var(--text-faint);
+  color: var(--lcd-faint);
 }
 
 /* ---------- 底部 ---------- */
@@ -166,7 +227,7 @@
 .lcd-foot {
   margin-top: auto;
   padding-top: 12px;
-  border-top: 1px solid var(--background-modifier-border);
+  border-top: 1px solid var(--lcd-border);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -187,7 +248,7 @@
   font-size: 14px;
   font-weight: 500;
   margin: 0 0 6px;
-  color: var(--text-normal);
+  color: var(--lcd-text);
 }
 
 .lcd-empty p.lcd-dim {
@@ -209,14 +270,14 @@
   font-size: 15px;
   line-height: 1.5;
   font-weight: 600;
-  color: var(--text-normal);
+  color: var(--lcd-text);
 }
 
 .lcd-scope {
   align-self: flex-start;
   font-size: 10px;
   line-height: 16px;
-  color: var(--text-warning);
+  color: var(--lcd-warning);
   border: 1px solid currentColor;
   border-radius: 3px;
   padding: 0 5px;
@@ -224,21 +285,21 @@
 }
 
 .lcd-ref {
-  border-top: 1px solid var(--background-modifier-border);
-  border-bottom: 1px solid var(--background-modifier-border);
+  border-top: 1px solid var(--lcd-border);
+  border-bottom: 1px solid var(--lcd-border);
   padding: 6px 0;
   font-size: 12px;
-  color: var(--text-muted);
+  color: var(--lcd-muted);
 }
 
 .lcd-ref summary {
   cursor: pointer;
   font-size: 11.5px;
-  color: var(--text-faint);
+  color: var(--lcd-faint);
 }
 
 .lcd-ref summary:hover {
-  color: var(--text-normal);
+  color: var(--lcd-text);
 }
 
 .lcd-ref p {
@@ -259,7 +320,7 @@
 
 .lcd-input:focus {
   outline: none;
-  border-color: var(--interactive-accent);
+  border-color: var(--lcd-accent);
 }
 
 /* ---------- 反馈 ---------- */
@@ -267,7 +328,7 @@
 .lcd-feedback {
   margin-top: 16px;
   padding-top: 12px;
-  border-top: 1px solid var(--background-modifier-border);
+  border-top: 1px solid var(--lcd-border);
 }
 
 .lcd-fb-head {
@@ -282,7 +343,7 @@
   font-weight: 400;
   line-height: 1;
   letter-spacing: -0.02em;
-  color: var(--text-normal);
+  color: var(--lcd-text);
   font-variant-numeric: tabular-nums;
 }
 
@@ -297,7 +358,7 @@
   gap: 8px;
   align-items: flex-start;
   padding: 7px 0;
-  border-bottom: 1px solid var(--background-modifier-border);
+  border-bottom: 1px solid var(--lcd-border);
   font-size: 12.5px;
   line-height: 1.55;
 }
@@ -314,14 +375,14 @@
   text-align: center;
 }
 
-.lcd-pts li.is-hit .lcd-mk { color: var(--text-success); }
-.lcd-pts li.is-miss .lcd-mk { color: var(--text-faint); }
-.lcd-pts li.is-err .lcd-mk { color: var(--text-error); }
-.lcd-pts li.is-miss > div { color: var(--text-muted); }
+.lcd-pts li.is-hit .lcd-mk { color: var(--lcd-success); }
+.lcd-pts li.is-miss .lcd-mk { color: var(--lcd-faint); }
+.lcd-pts li.is-err .lcd-mk { color: var(--lcd-error); }
+.lcd-pts li.is-miss > div { color: var(--lcd-muted); }
 
 .lcd-why {
   font-size: 11.5px;
-  color: var(--text-muted);
+  color: var(--lcd-muted);
   margin-top: 2px;
   line-height: 1.5;
 }
@@ -330,21 +391,21 @@
   margin: 12px 0 0;
   padding: 9px 11px;
   border-radius: 6px;
-  border-left: 2px solid var(--text-normal);
-  background: var(--background-secondary);
+  border-left: 2px solid var(--lcd-text);
+  background: var(--lcd-bg-2);
   font-size: 12.5px;
   line-height: 1.65;
-  color: var(--text-normal);
+  color: var(--lcd-text);
 }
 
 .lcd-next {
   margin: 8px 0 0;
   font-size: 11px;
-  color: var(--text-faint);
+  color: var(--lcd-faint);
 }
 
 .lcd-error {
-  color: var(--text-error);
+  color: var(--lcd-error);
   font-size: 12.5px;
   line-height: 1.55;
 }
@@ -353,7 +414,7 @@
 
 .lcd-hero {
   padding: 10px 0 16px;
-  border-bottom: 1px solid var(--background-modifier-border);
+  border-bottom: 1px solid var(--lcd-border);
   margin-bottom: 12px;
 }
 
@@ -361,7 +422,7 @@
   font-size: 46px;
   line-height: 1;
   letter-spacing: -0.03em;
-  color: var(--text-normal);
+  color: var(--lcd-text);
   margin-bottom: 6px;
   font-variant-numeric: tabular-nums;
 }
@@ -378,7 +439,7 @@
   gap: 10px;
   align-items: baseline;
   padding: 7px 0;
-  border-bottom: 1px solid var(--background-modifier-border);
+  border-bottom: 1px solid var(--lcd-border);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -386,7 +447,7 @@
 .lcd-report-score {
   flex: 0 0 26px;
   font-size: 12.5px;
-  color: var(--text-muted);
+  color: var(--lcd-muted);
   font-variant-numeric: tabular-nums;
 }
 
@@ -395,11 +456,30 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--text-normal);
+  color: var(--lcd-text);
 }
 
 /* ---------- 通用 ---------- */
 
-.lcd-dim { color: var(--text-muted); }
+.lcd-dim { color: var(--lcd-muted); }
 .lcd-tiny { font-size: 11.5px; line-height: 1.5; }
 .lcd-tiny.lcd-dim { margin: 0; }
+
+/* ---------- 崩溃兜底 ---------- */
+.lcd-error-box {
+  padding: 12px;
+  border: 1px solid var(--lcd-error);
+  border-radius: 6px;
+  background: var(--lcd-bg-2);
+}
+
+.lcd-error-stack {
+  font-size: 10px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-all;
+  color: var(--lcd-faint);
+  margin: 8px 0 0;
+  max-height: 220px;
+  overflow: auto;
+}
