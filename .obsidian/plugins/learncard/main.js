@@ -65,7 +65,7 @@ class LearnCardView extends ItemView {
 
   getViewType() { return VIEW_TYPE; }
   getDisplayText() { return "LearnCard"; }
-  getIcon() { return "brain"; }
+  getIcon() { return "graduation-cap"; }
 
   root() {
     // contentEl 是 Obsidian 官方推荐的容器；containerEl.children[1] 作为兜底
@@ -394,10 +394,11 @@ class LearnCardView extends ItemView {
 module.exports = class LearnCardPlugin extends Plugin {
   async onload() {
     this.settings = Object.assign({}, DEFAULTS, await this.loadData());
+    console.log("[LearnCard] onload start, version", this.manifest && this.manifest.version);
 
     this.registerView(VIEW_TYPE, (leaf) => new LearnCardView(leaf, this));
 
-    this.addRibbonIcon("brain", "LearnCard", () => this.activateView());
+    this.addRibbonIcon("graduation-cap", "LearnCard", () => this.activateView());
 
     this.addCommand({
       id: "open-panel",
@@ -425,6 +426,8 @@ module.exports = class LearnCardPlugin extends Plugin {
     });
 
     this.addSettingTab(new LearnCardSettingTab(this.app, this));
+
+    console.log("[LearnCard] onload done; ribbon + commands registered");
   }
 
   refreshViews() {
@@ -663,6 +666,11 @@ class LearnCardSettingTab extends PluginSettingTab {
           await this.plugin.saveSettings();
           this.plugin.refreshViews();
         }));
+
+    new Setting(containerEl)
+      .setName("打开面板")
+      .setDesc("如果左侧栏图标没出现，用这个按钮直接打开面板；也可以用命令面板搜「LearnCard」。")
+      .addButton((b) => b.setButtonText("打开面板").onClick(() => this.plugin.activateView()));
 
     new Setting(containerEl).setName("数据位置")
       .setDesc("卡组在 .learn/decks/，学习状态在 .learn/state/。和网页版格式相同，可以互相导入。");
