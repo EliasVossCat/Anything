@@ -35,6 +35,26 @@
   --lcd-success: #2b7a4f;
   --lcd-error: #c93f31;
   --lcd-warning: #a9701c;
+
+  /* 同时覆盖 Obsidian 自身的变量：面板内的原生按钮/输入框也会跟着变，
+     比用 !important 覆盖属性更稳。 */
+  --background-primary: #ffffff;
+  --background-primary-alt: #f6f6f8;
+  --background-secondary: #f2f2f5;
+  --background-modifier-border: #e3e3e8;
+  --background-modifier-border-hover: #cfcfd6;
+  --background-modifier-hover: rgba(0, 0, 0, 0.055);
+  --interactive-normal: #f0f0f3;
+  --interactive-hover: #e8e8ec;
+  --interactive-accent: #705dcf;
+  --interactive-accent-hover: #7f6dd9;
+  --text-normal: #22222a;
+  --text-muted: #6b6b76;
+  --text-faint: #9a9aa4;
+  --text-on-accent: #ffffff;
+  --text-success: #2b7a4f;
+  --text-error: #c93f31;
+  --text-warning: #a9701c;
   background: var(--lcd-bg);
   color: var(--lcd-text);
 }
@@ -54,6 +74,24 @@
   --lcd-success: #4ec98a;
   --lcd-error: #e86a5c;
   --lcd-warning: #d9a24a;
+
+  --background-primary: #1e1e22;
+  --background-primary-alt: #26262b;
+  --background-secondary: #232328;
+  --background-modifier-border: #33333a;
+  --background-modifier-border-hover: #44444d;
+  --background-modifier-hover: rgba(255, 255, 255, 0.06);
+  --interactive-normal: #2e2e34;
+  --interactive-hover: #3a3a42;
+  --interactive-accent: #8b6ce8;
+  --interactive-accent-hover: #9a7def;
+  --text-normal: #dcdce2;
+  --text-muted: #9a9aa4;
+  --text-faint: #6b6b76;
+  --text-on-accent: #ffffff;
+  --text-success: #4ec98a;
+  --text-error: #e86a5c;
+  --text-warning: #d9a24a;
   background: var(--lcd-bg);
   color: var(--lcd-text);
 }
@@ -101,28 +139,42 @@
   white-space: nowrap;
 }
 
-.lcd-icon-btn {
-  appearance: none;
-  background: transparent;
-  border: 0;
-  padding: 3px;
+/* 图标按钮：必须 !important —— Obsidian 对 button 的默认样式会覆盖
+   background，导致深色主题下出现浅按钮、浅色主题下出现深按钮。 */
+.lcd-root button.lcd-icon-btn,
+.lcd-root .lcd-icon-btn {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  background: transparent !important;
+  background-image: none !important;
+  border: 1px solid var(--lcd-border) !important;
+  box-shadow: none !important;
+  padding: 3px 5px !important;
+  margin: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  line-height: 1 !important;
   cursor: pointer;
-  color: var(--lcd-muted);
+  color: var(--lcd-muted) !important;
   border-radius: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.1s ease, color 0.1s ease;
+  transition: background 0.1s ease, color 0.1s ease, border-color 0.1s ease;
 }
 
-.lcd-icon-btn:hover {
-  background: var(--lcd-hover);
-  color: var(--lcd-text);
+.lcd-root button.lcd-icon-btn:hover,
+.lcd-root .lcd-icon-btn:hover {
+  background: var(--lcd-hover) !important;
+  border-color: var(--lcd-border-hover) !important;
+  color: var(--lcd-text) !important;
 }
 
-.lcd-icon-btn .svg-icon {
-  width: 15px;
-  height: 15px;
+.lcd-root .lcd-icon-btn .svg-icon {
+  width: 15px !important;
+  height: 15px !important;
+  color: inherit !important;
+  stroke: currentColor !important;
 }
 
 /* ---------- 进度条 ---------- */
@@ -486,12 +538,15 @@
 
 /* ---------- 按钮（不依赖 Obsidian 的按钮类，跟随 --lcd-* 主题） ---------- */
 
-.lcd-btn {
-  appearance: none;
-  -webkit-appearance: none;
-  border: 1px solid var(--lcd-border);
-  background: var(--lcd-bg-alt);
-  color: var(--lcd-text);
+.lcd-root button.lcd-btn,
+.lcd-root .lcd-btn {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  border: 1px solid var(--lcd-border) !important;
+  background: var(--lcd-bg-alt) !important;
+  background-image: none !important;
+  color: var(--lcd-text) !important;
+  box-shadow: none !important;
   border-radius: 6px;
   padding: 7px 12px;
   font-size: 13px;
@@ -502,9 +557,10 @@
   box-shadow: none;
 }
 
-.lcd-btn:hover {
-  background: var(--lcd-hover);
-  border-color: var(--lcd-border-hover);
+.lcd-root button.lcd-btn:hover,
+.lcd-root .lcd-btn:hover {
+  background: var(--lcd-hover) !important;
+  border-color: var(--lcd-border-hover) !important;
 }
 
 .lcd-btn:active {
@@ -516,16 +572,18 @@
   cursor: default;
 }
 
-.lcd-btn-primary {
-  background: var(--lcd-accent);
-  border-color: var(--lcd-accent);
-  color: var(--lcd-on-accent);
+.lcd-root button.lcd-btn-primary,
+.lcd-root .lcd-btn-primary {
+  background: var(--lcd-accent) !important;
+  border-color: var(--lcd-accent) !important;
+  color: var(--lcd-on-accent) !important;
   font-weight: 500;
 }
 
-.lcd-btn-primary:hover {
-  background: var(--lcd-accent);
-  border-color: var(--lcd-accent);
+.lcd-root button.lcd-btn-primary:hover,
+.lcd-root .lcd-btn-primary:hover {
+  background: var(--lcd-accent) !important;
+  border-color: var(--lcd-accent) !important;
   filter: brightness(1.08);
 }
 

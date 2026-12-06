@@ -110,8 +110,11 @@ class LearnCardView extends ItemView {
     const hd = c.createDiv({ cls: "lcd-hd" });
     hd.createEl("h1", { text: "LearnCard", cls: "lcd-title" });
     const btnTheme = hd.createEl("button", { cls: "lcd-icon-btn" });
-    setIcon(btnTheme, this.plugin.settings.theme === "dark" ? "sun" : "moon");
-    btnTheme.setAttribute("aria-label", "切换主题");
+    const THEME_ICON = { auto: "monitor", light: "sun", dark: "moon" };
+    const THEME_LABEL = { auto: "跟随 Obsidian", light: "浅色", dark: "深色" };
+    const curTheme = this.plugin.settings.theme || "auto";
+    setIcon(btnTheme, THEME_ICON[curTheme] || "monitor");
+    btnTheme.setAttribute("aria-label", "面板主题：" + (THEME_LABEL[curTheme] || "跟随"));
     btnTheme.addEventListener("click", async () => {
       const order = ["auto", "light", "dark"];
       const cur = this.plugin.settings.theme || "auto";
@@ -119,6 +122,7 @@ class LearnCardView extends ItemView {
       this.plugin.settings.theme = next;
       await this.plugin.saveSettings();
       this.applyTheme();
+      new Notice("面板主题：" + (THEME_LABEL[next] || next));
       this.renderList();
     });
 
@@ -634,14 +638,33 @@ module.exports = class LearnCardPlugin extends Plugin {
 
   async openDataFolder() {
     const rel = this.dataRoot();
+    const full = this.absPath(rel);
     try {
+      // 先把目录建出来，否则 showInFolder 会说「不存在」
       await this.ensureFolder(this.deckDir());
-      const full = this.absPath(rel);
-      if (this.app.showInFolder) { await this.app.showInFolder(full); return; }
-      new Notice("当前环境不支持打开文件夹，路径：" + full, 8000);
-    } catch (e) {
-      new Notice("打开失败：" + (e.message || e) + "\n路径：" + this.absPath(rel), 8000);
-    }
+      await this.ensureFolder(this.stateDir());
+    } catch (e) { /* 目录已存在时可能抛错，忽略 */ }
+
+    // 1) Obsidian 的 showInFolder 收的是 **库内相对路径**
+    try {
+      if (this.app.showInFolder) {
+        await this.app.showInFolder(rel);
+        return;
+      }
+    } catch (e) { /* 落到方案 2 */ }
+
+    // 2) 桌面端直接用 electron 打开系统路径
+    try {
+      const electron = require("electron");
+      if (electron && electron.shell && electron.shell.openPath) {
+        const sysPath = full.replace(/\//g, "\\");
+        const err = await electron.shell.openPath(sysPath);
+        if (!err) return;
+        throw new Error(err);
+      }
+    } catch (e) { /* 落到方案 3 */ }
+
+    new Notice("打不开文件夹。路径是：\n" + full, 10000);
   }
   async loadState(id) {
     const s = await this.readJson(this.statePath(id));
