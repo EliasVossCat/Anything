@@ -1,0 +1,189 @@
+/* LearnCard for Obsidian */
+
+.lcd-modal {
+  --lcd-ink: var(--text-normal);
+  --lcd-muted: var(--text-muted);
+  --lcd-rule: var(--background-modifier-border);
+}
+
+.lcd-root {
+  max-width: 720px;
+}
+
+.lcd-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.lcd-meta {
+  font-family: var(--font-monospace);
+  font-size: 11px;
+  color: var(--lcd-muted);
+  letter-spacing: 0.06em;
+}
+
+.lcd-scope {
+  font-size: 10px;
+  color: var(--text-warning, #a9701c);
+  border: 1px solid var(--text-warning, #a9701c);
+  border-radius: 2px;
+  padding: 0 4px;
+  opacity: 0.8;
+}
+
+.lcd-q {
+  font-size: 20px;
+  line-height: 1.45;
+  margin: 4px 0 10px;
+  font-weight: 600;
+}
+
+.lcd-hint {
+  font-size: 13px;
+  color: var(--lcd-muted);
+  margin: 0 0 10px;
+}
+
+.lcd-ref {
+  border-top: 1px solid var(--lcd-rule);
+  border-bottom: 1px solid var(--lcd-rule);
+  margin: 10px 0 16px;
+  padding: 6px 0;
+  font-size: 13px;
+  color: var(--lcd-muted);
+}
+
+.lcd-ref summary {
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.lcd-ref p {
+  margin: 8px 0 4px;
+  line-height: 1.7;
+}
+
+.lcd-input {
+  width: 100%;
+  resize: vertical;
+  font-size: 15px;
+  line-height: 1.7;
+  padding: 12px 14px;
+  min-height: 120px;
+}
+
+.lcd-foot {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+.lcd-feedback {
+  margin-top: 20px;
+  border-top: 1px solid var(--lcd-rule);
+  padding-top: 14px;
+}
+
+.lcd-thinking {
+  color: var(--lcd-muted);
+  font-size: 13px;
+}
+
+.lcd-error {
+  color: var(--text-error, #c93f31);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.lcd-fb-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.lcd-score {
+  font-size: 34px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.lcd-pts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.lcd-pts li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--lcd-rule);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.lcd-pts li:last-child {
+  border-bottom: none;
+}
+
+.lcd-mk {
+  flex: 0 0 auto;
+  font-size: 13px;
+  opacity: 0.85;
+}
+
+.lcd-pts li.is-hit .lcd-mk { color: var(--text-success, #2b7a4f); }
+.lcd-pts li.is-miss .lcd-mk { color: var(--lcd-muted); }
+.lcd-pts li.is-err .lcd-mk { color: var(--text-error, #c93f31); }
+
+.lcd-pts li.is-miss > div { color: var(--lcd-muted); }
+
+.lcd-why {
+  font-size: 12.5px;
+  color: var(--lcd-muted);
+  margin-top: 2px;
+  line-height: 1.55;
+}
+
+.lcd-verdict {
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--text-normal);
+  background: var(--background-secondary);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.lcd-next {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--lcd-muted);
+  font-family: var(--font-monospace);
+}
+
+.lcd-deck-row {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--lcd-rule);
+  cursor: pointer;
+}
+
+.lcd-deck-row:hover {
+  background: var(--background-modifier-hover);
+}
+
+.lcd-deck-title {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.lcd-deck-meta {
+  font-size: 12px;
+  color: var(--lcd-muted);
+}
