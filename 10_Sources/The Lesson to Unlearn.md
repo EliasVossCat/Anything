@@ -4,7 +4,7 @@ title: "The Lesson to Unlearn"
 url: http://paulgraham.com/lesson.html
 source_key: "web:paulgraham.com/lesson"
 method: http
-captured_at: 2026-12-07T05:21:55.290702+00:00
+captured_at: 2026-12-07T05:27:08.237892+00:00
 coverage: complete
 ---
 
