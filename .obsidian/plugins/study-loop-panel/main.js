@@ -133,12 +133,24 @@ class StudyLoopView extends ItemView {
       const list = el.createDiv({ cls: "sl-list" });
       for (const c of dueCards) {
         const row = list.createDiv({ cls: "sl-card-row" });
-        row.createEl("div", { text: c.id, cls: "sl-card-id" });
-        row.createEl("div", {
+        const info = row.createDiv({ cls: "sl-card-info" });
+        info.createEl("div", { text: c.id, cls: "sl-card-id" });
+        info.createEl("div", {
           text: (c.due || "") + (c.overdue_days ? " · 逾期 " + c.overdue_days + " 天" : ""),
           cls: "sl-card-meta",
         });
-        row.onclick = () => this.openNote(noteDir, c.id);
+        info.onclick = () => this.openNote(noteDir, c.id);
+        const btns = row.createDiv({ cls: "sl-review" });
+        const pass = btns.createEl("button", { text: "✓ 答对", cls: "sl-mini sl-pass" });
+        pass.onclick = (e) => {
+          e.stopPropagation();
+          this.review(c.id, "pass");
+        };
+        const retry = btns.createEl("button", { text: "✗ 答错", cls: "sl-mini sl-retry" });
+        retry.onclick = (e) => {
+          e.stopPropagation();
+          this.review(c.id, "retry");
+        };
       }
     }
 
@@ -180,6 +192,29 @@ class StudyLoopView extends ItemView {
       this.app.workspace.openLinkText(path, "", false);
     } else {
       new Notice("找不到笔记：" + path);
+    }
+  }
+
+  async review(cardId, grade) {
+    try {
+      const res = await requestUrl({
+        url: PANEL_BASE + "/api/review",
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ card_id: cardId, grade }),
+      });
+      const data = res.json || {};
+      if (data.ok) {
+        const result = data.result || {};
+        new Notice(
+          (grade === "pass" ? "答对，" : "答错，") + "下次复习：" + (result.due || "?")
+        );
+        await this.refresh();
+      } else {
+        new Notice("记录失败：" + (data.error || "未知错误"));
+      }
+    } catch (e) {
+      new Notice("记录失败：" + e.message);
     }
   }
 

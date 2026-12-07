@@ -110,16 +110,43 @@
 }
 
 .sl-card-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   border: 1px solid var(--background-modifier-border);
   background: var(--background-secondary);
   border-radius: 8px;
   padding: 7px 9px;
-  cursor: pointer;
 }
 
 .sl-card-row:hover {
   border-color: var(--interactive-accent);
 }
+
+.sl-card-info {
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.sl-review {
+  display: flex;
+  gap: 4px;
+  flex: none;
+}
+
+.sl-mini {
+  cursor: pointer;
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+  color: var(--text-normal);
+}
+
+.sl-mini.sl-pass { color: var(--color-green); }
+.sl-mini.sl-retry { color: var(--color-red); }
 
 .sl-card-id {
   font-size: 12.5px;
