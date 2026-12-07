@@ -134,7 +134,9 @@ class StudyLoopView extends ItemView {
       for (const c of dueCards) {
         const row = list.createDiv({ cls: "sl-card-row" });
         const info = row.createDiv({ cls: "sl-card-info" });
-        info.createEl("div", { text: c.id, cls: "sl-card-id" });
+        info.createEl("div", { text: c.title || c.id, cls: "sl-card-id" });
+        if (c.proposition) info.createEl("div", { text: c.proposition, cls: "sl-card-prop" });
+        if (c.question) info.createEl("div", { text: "？" + c.question, cls: "sl-card-q" });
         info.createEl("div", {
           text: (c.due || "") + (c.overdue_days ? " · 逾期 " + c.overdue_days + " 天" : ""),
           cls: "sl-card-meta",
