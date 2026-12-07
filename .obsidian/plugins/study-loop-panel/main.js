@@ -153,6 +153,11 @@ class StudyLoopView extends ItemView {
           e.stopPropagation();
           this.review(c.id, "retry");
         };
+        const quiz = btns.createEl("button", { text: "自测", cls: "sl-mini" });
+        quiz.onclick = (e) => {
+          e.stopPropagation();
+          this.toggleQuiz(c, row);
+        };
       }
     }
 
@@ -218,6 +223,93 @@ class StudyLoopView extends ItemView {
     } catch (e) {
       new Notice("记录失败：" + e.message);
     }
+  }
+
+  toggleQuiz(card, row) {
+    const next = row.nextElementSibling;
+    if (next && next.classList && next.classList.contains("sl-quiz")) {
+      next.remove();
+      return;
+    }
+    const box = document.createElement("div");
+    box.className = "sl-quiz";
+
+    const q = document.createElement("div");
+    q.className = "sl-quiz-q";
+    q.textContent = card.question || "（这张卡没有自测题）";
+    box.appendChild(q);
+
+    const input = document.createElement("textarea");
+    input.className = "sl-quiz-input";
+    input.placeholder = "用自己的话回答，越具体越好…";
+    box.appendChild(input);
+
+    const actions = document.createElement("div");
+    actions.className = "sl-quiz-actions";
+    const submit = document.createElement("button");
+    submit.className = "sl-mini";
+    submit.textContent = "提交评分";
+    actions.appendChild(submit);
+    box.appendChild(actions);
+
+    const result = document.createElement("div");
+    result.className = "sl-quiz-result";
+    box.appendChild(result);
+
+    submit.onclick = async () => {
+      const answer = input.value.trim();
+      if (!answer) {
+        new Notice("先写点什么再提交");
+        return;
+      }
+      submit.disabled = true;
+      result.textContent = "评分中…";
+      try {
+        const res = await requestUrl({
+          url: PANEL_BASE + "/api/grade",
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ card_id: card.id, question: card.question, answer }),
+        });
+        const data = res.json || {};
+        if (!data.ok) {
+          result.textContent = "失败：" + (data.error || "未知错误");
+        } else {
+          const r = data.result || {};
+          result.textContent = "";
+          const score = document.createElement("div");
+          score.className = "sl-quiz-score";
+          score.textContent = "得分 " + r.score + " · " + r.verdict;
+          result.appendChild(score);
+          if (r.hits && r.hits.length) {
+            const hit = document.createElement("div");
+            hit.className = "sl-quiz-hit";
+            hit.textContent = "命中：" + r.hits.join("；");
+            result.appendChild(hit);
+          }
+          if (r.misses && r.misses.length) {
+            const miss = document.createElement("div");
+            miss.className = "sl-quiz-miss";
+            miss.textContent = "遗漏：" + r.misses.join("；");
+            result.appendChild(miss);
+          }
+          if (r.feedback) {
+            const fb = document.createElement("div");
+            fb.className = "sl-quiz-fb";
+            fb.textContent = r.feedback;
+            result.appendChild(fb);
+          }
+          new Notice("得分 " + r.score + " · " + r.verdict);
+          window.setTimeout(() => this.refresh(), 5000);
+        }
+      } catch (e) {
+        result.textContent = "失败：" + e.message;
+      } finally {
+        submit.disabled = false;
+      }
+    };
+
+    row.after(box);
   }
 
   async toggle(p) {
