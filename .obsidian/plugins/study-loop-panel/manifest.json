@@ -1,0 +1,10 @@
+{
+  "id": "study-loop-panel",
+  "name": "Study Loop Panel",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "侧边栏：DeepTutor 插件状态、今日到期复习卡、快捷入口",
+  "author": "EliasVossCat",
+  "authorUrl": "",
+  "isDesktopOnly": true
+}

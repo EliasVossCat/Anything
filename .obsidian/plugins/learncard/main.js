@@ -181,7 +181,16 @@ class LearnCardView extends ItemView {
 
   renderDeckCard(parent, r, isDue) {
     const card = parent.createDiv({ cls: "lcd-card" + (isDue ? " is-due" : "") });
+    card.setAttribute("role", "button");
+    card.setAttribute("tabindex", "0");
+    card.setAttribute("aria-label", "开始练习：" + (r.deck.title || r.deck.id));
     card.addEventListener("click", () => this.startDeck(r.deck, r.state));
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        this.startDeck(r.deck, r.state);
+      }
+    });
 
     const top = card.createDiv({ cls: "lcd-card-top" });
     top.createSpan({ text: r.deck.title || r.deck.id, cls: "lcd-card-name" });
@@ -202,7 +211,15 @@ class LearnCardView extends ItemView {
     dirLine.createSpan({ text: this.plugin.absPath(this.plugin.dataRoot()) });
     dirLine.style.cursor = "pointer";
     dirLine.setAttribute("title", "点击在文件管理器中打开");
+    dirLine.setAttribute("role", "button");
+    dirLine.setAttribute("tabindex", "0");
     dirLine.addEventListener("click", () => this.plugin.openDataFolder());
+    dirLine.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        this.plugin.openDataFolder();
+      }
+    });
   }
 
   async generateHere() {

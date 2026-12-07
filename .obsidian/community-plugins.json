@@ -2,5 +2,6 @@
   "agent-client",
   "nutstore-sync",
   "obsidian-git",
-  "learncard"
+  "learncard",
+  "study-loop-panel"
 ]

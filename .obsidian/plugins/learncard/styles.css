@@ -28,12 +28,15 @@
 
   /* 间距与圆角 */
   --lcd-r: 6px;
-  --lcd-s1: 0.25rem;
-  --lcd-s2: 0.375rem;
-  --lcd-s3: 0.5rem;
-  --lcd-s4: 0.75rem;
-  --lcd-s5: 1rem;
-  --lcd-s6: 1.5rem;
+  /* 4/8 基线：0.25rem = 4px，0.5rem = 8px */
+  --lcd-s1: 0.25rem;   /* 4 */
+  --lcd-s2: 0.5rem;    /* 8 */
+  --lcd-s3: 0.625rem;  /* 10（仅用于行内）*/
+  --lcd-s4: 0.75rem;   /* 12 */
+  --lcd-s5: 1rem;      /* 16 */
+  --lcd-s6: 1.5rem;    /* 24 */
+  --lcd-icon: 15px;
+  --lcd-hit: 1.75rem;  /* 28px 最小点击区 */
 }
 
 .lcd-root[data-lcd-theme="light"] {
@@ -45,7 +48,7 @@
   --lcd-hover: rgba(0, 0, 0, 0.055);
   --lcd-text: #1d1d24;
   --lcd-muted: #63636d;
-  --lcd-faint: #9a9aa4;
+  --lcd-faint: #7f7f8a;
   --lcd-accent: #6c5ce7;
   --lcd-on-accent: #ffffff;
   --lcd-success: #2b7a4f;
@@ -65,7 +68,7 @@
   --interactive-accent-hover: #7f70ea;
   --text-normal: #1d1d24;
   --text-muted: #63636d;
-  --text-faint: #9a9aa4;
+  --text-faint: #7f7f8a;
   --text-on-accent: #ffffff;
   --text-success: #2b7a4f;
   --text-error: #c93f31;
@@ -84,7 +87,7 @@
   --lcd-hover: rgba(255, 255, 255, 0.06);
   --lcd-text: #dedee4;
   --lcd-muted: #9c9ca6;
-  --lcd-faint: #6d6d78;
+  --lcd-faint: #8b8b97;
   --lcd-accent: #8b78ec;
   --lcd-on-accent: #ffffff;
   --lcd-success: #4ec98a;
@@ -103,7 +106,7 @@
   --interactive-accent-hover: #9a8af0;
   --text-normal: #dedee4;
   --text-muted: #9c9ca6;
-  --text-faint: #6d6d78;
+  --text-faint: #8b8b97;
   --text-on-accent: #ffffff;
   --text-success: #4ec98a;
   --text-error: #e8705f;
@@ -172,10 +175,12 @@
   background-image: none !important;
   border: 1px solid transparent !important;
   box-shadow: none !important;
-  padding: var(--lcd-s1) !important;
+  padding: 0 !important;
   margin: 0 !important;
-  height: auto !important;
-  min-height: 0 !important;
+  width: var(--lcd-hit) !important;
+  height: var(--lcd-hit) !important;
+  min-width: var(--lcd-hit) !important;
+  min-height: var(--lcd-hit) !important;
   line-height: 1 !important;
   cursor: pointer;
   color: var(--lcd-faint) !important;
@@ -194,8 +199,8 @@
 }
 
 .lcd-root .lcd-icon-btn .svg-icon {
-  width: 15px !important;
-  height: 15px !important;
+  width: var(--lcd-icon) !important;
+  height: var(--lcd-icon) !important;
   color: inherit !important;
   stroke: currentColor !important;
 }
@@ -755,4 +760,29 @@
   margin: var(--lcd-s3) 0 0;
   max-height: 13rem;
   overflow: auto;
+}
+
+/* ---------- 焦点可见（键盘导航） ---------- */
+
+.lcd-root .lcd-card:focus-visible,
+.lcd-root button.lcd-btn:focus-visible,
+.lcd-root button.lcd-icon-btn:focus-visible,
+.lcd-root .lcd-dir-line:focus-visible {
+  outline: 2px solid var(--lcd-accent) !important;
+  outline-offset: 2px;
+}
+
+.lcd-root .lcd-card {
+  outline: none;
+}
+
+/* ---------- 减少动效偏好 ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .lcd-root *,
+  .lcd-root *::before,
+  .lcd-root *::after {
+    transition-duration: 0.001ms !important;
+    animation-duration: 0.001ms !important;
+  }
 }
