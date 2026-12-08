@@ -1,8 +1,0 @@
-{
-  "baseUrl": "https://api.deepseek.com/v1",
-  "model": "deepseek-flash",
-  "apiKey": "sk-c7376ab298a54cfea2c63c02adc9f71c",
-  "questionCount": 5,
-  "theme": "dark",
-  "dataDir": ".learn"
-}
