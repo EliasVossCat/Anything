@@ -1,6 +1,5 @@
 [
   "agent-client",
   "nutstore-sync",
-  "obsidian-git",
-  "study-loop-panel"
+  "obsidian-git"
 ]
