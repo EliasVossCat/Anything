@@ -167,6 +167,14 @@
   },
   "savedSessions": [
     {
+      "sessionId": "9005c972-de76-4df5-b14b-108af77315a3",
+      "agentId": "dsh-acp",
+      "cwd": "E:\\学习\\笔记\\Anything",
+      "title": "把这篇转化为标准笔记形式",
+      "createdAt": "2026-12-13T09:04:41.043Z",
+      "updatedAt": "2026-12-13T09:04:41.044Z"
+    },
+    {
       "sessionId": "e1766745-539d-4141-9f1c-885059e94a50",
       "agentId": "dsh-acp",
       "cwd": "E:\\学习\\笔记\\Anying",
@@ -197,8 +205,8 @@
     "height": 500
   },
   "floatingWindowPosition": {
-    "x": 1139,
-    "y": 358
+    "x": 1203,
+    "y": 354
   },
   "floatingButtonPosition": null
 }
